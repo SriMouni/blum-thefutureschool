@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://srimouni.github.io/blum-thefutureschool/sitemap.xml
