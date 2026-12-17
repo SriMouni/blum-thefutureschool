@@ -9,29 +9,52 @@ menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') 
 nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('on')) { setMenu(false); menu.focus(); } });
 
-// Multiple intelligences: [what children love, strength, idea to try at home, colour]
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Show which section you are in
+const spy = new IntersectionObserver((es) => es.forEach((e) => {
+  const a = nav.querySelector(`[href="#${e.target.id}"]`);
+  if (e.isIntersecting) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+}), { rootMargin: '-45% 0px -54% 0px' });
+document.querySelectorAll('main section[id]').forEach((x) => spy.observe(x));
+
+// Opening scene: the bird flies in, and the layers follow the mouse a little
+if (!calm) {
+  $('#fly').beginElement();
+  if (matchMedia('(hover: hover)').matches) $('.hero').addEventListener('pointermove', (e) => {
+    $('#stage').style.setProperty('--mx', (e.clientX / innerWidth * 2 - 1).toFixed(2));
+    $('#stage').style.setProperty('--my', (e.clientY / innerHeight * 2 - 1).toFixed(2));
+  });
+}
+
+// B, L, U, M panels open on hover, tap or keyboard focus
+const panels = [...document.querySelectorAll('.letters li')];
+const open = (p) => panels.forEach((x) => x.classList.toggle('on', x === p));
+panels.forEach((p) => ['pointerenter', 'click', 'focusin'].forEach((t) => p.addEventListener(t, () => open(p))));
+open(panels[0]);
+
+// Multiple intelligences: [what children love, strength, idea to try at home]
 const ideas = [
-  ['Telling stories', 'Word strength', 'Start a story with one sentence, then take turns adding the next.', '#ffd84a'],
-  ['Puzzles and numbers', 'Number and logic strength', 'Sort the kitchen spoons, lids or dals, and ask your child to explain the rule.', '#ff9f6b'],
-  ['Drawing and building', 'Picture strength', 'Draw a map of your home together, then use it to hide and find a toy.', '#8fe08a'],
-  ['Singing and rhythm', 'Music strength', 'Clap a pattern and let your child copy it. Then swap, and you copy theirs.', '#d3a6f2'],
-  ['Running and dancing', 'Body strength', 'Act out an animal without any sound, and guess each other’s.', '#ff9fb5'],
-  ['Playing with friends', 'People strength', 'Ask your child to teach someone a game, then ask how they explained it.', '#8fe08a'],
-  ['Quiet time alone', 'Self strength', 'At bedtime, share one thing that felt good today and one that felt hard.', '#ff9f6b'],
-  ['Plants and animals', 'Nature strength', 'Plant a few methi seeds in a cup and draw what changes each day.', '#ffd84a'],
+  ['Telling stories', 'Word strength', 'Start a story with one sentence, then take turns adding the next.'],
+  ['Puzzles and numbers', 'Number and logic strength', 'Sort the kitchen spoons, lids or dals, and ask your child to explain the rule.'],
+  ['Drawing and building', 'Picture strength', 'Draw a map of your home together, then use it to hide and find a toy.'],
+  ['Singing and rhythm', 'Music strength', 'Clap a pattern and let your child copy it. Then swap, and you copy theirs.'],
+  ['Running and dancing', 'Body strength', 'Act out an animal without any sound, and guess each other’s.'],
+  ['Playing with friends', 'People strength', 'Ask your child to teach someone a game, then ask how they explained it.'],
+  ['Quiet time alone', 'Self strength', 'At bedtime, share one thing that felt good today and one that felt hard.'],
+  ['Plants and animals', 'Nature strength', 'Plant a few methi seeds in a cup and draw what changes each day.'],
 ];
 const idea = $('#idea');
 const chips = ideas.map((row, i) => {
   const b = document.createElement('button');
-  b.type = 'button'; b.textContent = row[0]; b.style.setProperty('--p', row[3]);
-  b.addEventListener('click', () => pick(i));
+  b.type = 'button'; b.textContent = row[0];
+  b.addEventListener('click', () => (document.startViewTransition && !calm ? document.startViewTransition(() => pick(i)) : pick(i)));
   $('#chips').append(b);
   return b;
 });
 function pick(i) {
-  const [title, kind, tryIt, colour] = ideas[i];
+  const [title, kind, tryIt] = ideas[i];
   chips.forEach((c, n) => c.setAttribute('aria-pressed', n === i));
-  idea.style.setProperty('--p', colour);
   idea.querySelector('h3').textContent = title;
   idea.querySelector('.kind').textContent = kind;
   idea.querySelector('.try').textContent = tryIt;
