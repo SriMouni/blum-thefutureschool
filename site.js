@@ -48,7 +48,10 @@ const idea = $('#idea');
 const chips = ideas.map((row, i) => {
   const b = document.createElement('button');
   b.type = 'button'; b.textContent = row[0];
-  b.addEventListener('click', () => (document.startViewTransition && !calm ? document.startViewTransition(() => pick(i)) : pick(i)));
+  b.addEventListener('click', () => {
+    pick(i);
+    if (!calm) idea.querySelectorAll('h3, p').forEach((x, n) => x.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: n * 50, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+  });
   $('#chips').append(b);
   return b;
 });
