@@ -11,43 +11,21 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.clas
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Show which section you are in
-const spy = new IntersectionObserver((es) => es.forEach((e) => {
-  const a = nav.querySelector(`[href="#${e.target.id}"]`);
-  if (e.isIntersecting) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-}), { rootMargin: '-45% 0px -54% 0px' });
-document.querySelectorAll('main section[id]').forEach((x) => spy.observe(x));
-
-// Opening scene: the bird flies in, and the layers follow the mouse a little
-if (!calm) {
-  $('#fly').beginElement();
-  if (matchMedia('(hover: hover)').matches) $('.hero').addEventListener('pointermove', (e) => {
-    $('#stage').style.setProperty('--mx', (e.clientX / innerWidth * 2 - 1).toFixed(2));
-    $('#stage').style.setProperty('--my', (e.clientY / innerHeight * 2 - 1).toFixed(2));
-  });
-}
-
-// B, L, U, M panels open on hover, tap or keyboard focus
-const panels = [...document.querySelectorAll('.letters li')];
-const open = (p) => panels.forEach((x) => x.classList.toggle('on', x === p));
-panels.forEach((p) => ['pointerenter', 'click', 'focusin'].forEach((t) => p.addEventListener(t, () => open(p))));
-open(panels[0]);
-
 // Multiple intelligences: [what children love, strength, idea to try at home]
 const ideas = [
-  ['Telling stories', 'Word strength', 'Start a story with one sentence, then take turns adding the next.'],
-  ['Puzzles and numbers', 'Number and logic strength', 'Sort the kitchen spoons, lids or dals, and ask your child to explain the rule.'],
-  ['Drawing and building', 'Picture strength', 'Draw a map of your home together, then use it to hide and find a toy.'],
-  ['Singing and rhythm', 'Music strength', 'Clap a pattern and let your child copy it. Then swap, and you copy theirs.'],
-  ['Running and dancing', 'Body strength', 'Act out an animal without any sound, and guess each other’s.'],
-  ['Playing with friends', 'People strength', 'Ask your child to teach someone a game, then ask how they explained it.'],
-  ['Quiet time alone', 'Self strength', 'At bedtime, share one thing that felt good today and one that felt hard.'],
-  ['Plants and animals', 'Nature strength', 'Plant a few methi seeds in a cup and draw what changes each day.'],
+  ['Writing stories', 'Word strength', 'Write a story in exactly 50 words. Then cut it to 25 without losing the ending.'],
+  ['Puzzles and numbers', 'Number and logic strength', 'Plan a family snack for ₹100. List the prices and work out the change.'],
+  ['Drawing and building', 'Picture strength', 'Build the tallest tower you can from 10 sheets of newspaper and tape.'],
+  ['Music and rhythm', 'Music strength', 'Turn a times table into a song, and teach it to someone at home.'],
+  ['Sports and movement', 'Body strength', 'Invent a game with three rules. Play it, then change one rule to make it better.'],
+  ['Leading and helping', 'People strength', 'Interview a grandparent about their school days and share what surprised you.'],
+  ['Thinking and planning', 'Self strength', 'Set one goal for the week. Write down what helped and what got in the way.'],
+  ['Nature and science', 'Nature strength', 'Grow methi in sun and in shade. Measure both every day and compare.'],
 ];
 const idea = $('#idea');
 const chips = ideas.map((row, i) => {
   const b = document.createElement('button');
-  b.type = 'button'; b.textContent = row[0];
+  b.type = 'button'; b.style.setProperty('--k', ['#ffd466', '#9ed4ff', '#ffb3c6', '#a5e3b8', '#ffbd8a', '#d6c4ff', '#a5e3b8', '#ffd466'][i]); b.textContent = row[0];
   b.addEventListener('click', () => {
     pick(i);
     if (!calm) idea.querySelectorAll('h3, p').forEach((x, n) => x.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: n * 50, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
@@ -64,14 +42,41 @@ function pick(i) {
 }
 pick(0);
 
-// Enquiry: opens the parent's own email app. Nothing is sent or stored by this page.
+// A small digital folding activity.
+const craftSky = $('#craft-sky');
+const craftAction = $('#craft-action');
+const craftStatus = $('#craft-status');
+const swatches = [...document.querySelectorAll('.swatch')];
+const craftSteps = [
+  ['Make the first fold', 'Your paper is ready.'],
+  ['Shape the wings', 'Nice fold! Your paper is now a triangle.'],
+  ['Let it fly', 'Your bird has wings. Ready for take-off?'],
+  ['Make another bird', 'Your bird took flight!'],
+];
+let craftStep = 0;
+swatches.forEach((button) => button.addEventListener('click', () => {
+  craftSky.dataset.paper = button.dataset.paper;
+  swatches.forEach((swatch) => swatch.setAttribute('aria-pressed', String(swatch === button)));
+}));
+craftAction.addEventListener('click', () => {
+  craftStep = (craftStep + 1) % craftSteps.length;
+  craftSky.dataset.step = String(craftStep);
+  const [action, status] = craftSteps[craftStep];
+  craftAction.textContent = action;
+  craftStatus.textContent = status;
+});
+$('#craft-controls').hidden = false;
+
+// Enquiry: opens WhatsApp or the parent's email app with the details filled in. Nothing is sent or stored by this page.
 const form = $('#enquiry'), val = (id) => $('#' + id).value.trim();
 const enquiry = () => `Name: ${val('parent')}\nPhone: ${val('phone')}\nGrade: ${val('grade')}` + (val('message') ? `\n\n${val('message')}` : '');
 form.addEventListener('submit', (e) => {
   e.preventDefault();
+  const byEmail = e.submitter?.value === 'email';
   $('#ready').hidden = false;
-  $('#note').textContent = 'Your email is ready. Press send in your email app to reach us.';
-  location.href = `mailto:connectwithblum@gmail.com?subject=${encodeURIComponent('Admission enquiry: ' + val('grade'))}&body=${encodeURIComponent(enquiry().replace(/\n/g, '\r\n'))}`;
+  $('#note').textContent = `Your enquiry is ready. Press send in ${byEmail ? 'your email app' : 'WhatsApp'} to reach us.`;
+  if (byEmail) location.href = `mailto:connectwithblum@gmail.com?subject=${encodeURIComponent('Admission enquiry: ' + val('grade'))}&body=${encodeURIComponent(enquiry().replace(/\n/g, '\r\n'))}`;
+  else window.open(`https://wa.me/918790955033?text=${encodeURIComponent('Admission enquiry for BLU-M\n' + enquiry())}`, '_blank', 'noopener');
 });
 $('#copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(enquiry()); $('#copy').textContent = 'Copied'; }
