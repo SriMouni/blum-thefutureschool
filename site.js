@@ -142,34 +142,6 @@ next.addEventListener('click', () => { if (turnNo < 3) showPuzzle(); else start(
 start(1);
 $('#quiz').hidden = false;
 
-// Find the five bluebirds
-const birds = [...document.querySelectorAll('.hb')], hunt = $('#hunt');
-const left = () => birds.filter((b) => !b.classList.contains('found'));
-let huntOver = false;
-const showHunt = () => { hunt.hidden = huntOver || scrollY < 500; };
-addEventListener('scroll', showHunt, { passive: true }); showHunt();
-birds.forEach((bird) => bird.addEventListener('click', () => {
-  if (bird.classList.contains('found')) return;
-  bird.classList.add('found');
-  const n = birds.length - left().length;
-  $('#hunt-count').textContent = `${n}/5`;
-  $('#hunt-text').textContent = n < 5 ? 'Find 5 bluebirds' : 'You found them all!';
-  $('#hunt-say').textContent = n < 5 ? `${n} of 5 bluebirds found.` : 'You found all five bluebirds!';
-  if (n < 5) return;
-  hunt.classList.add('won');
-  if (!calm) for (let i = 0; i < 9; i += 1) {
-    const f = new Image(78); f.src = 'assets/birdr.webp'; f.alt = ''; f.className = 'flock'; f.style.top = `${18 + (i * 37) % 60}vh`;
-    document.body.append(f);
-    f.animate([{ transform: 'none' }, { transform: `translate(${innerWidth + 200}px, -${60 + i * 12}px)` }], { duration: 2600 + i * 190, delay: i * 130, easing: 'ease-in-out' }).onfinish = () => f.remove();
-  }
-}));
-// Tapping the counter gives a hint: it moves to the next hidden bird.
-hunt.addEventListener('click', () => {
-  const bird = left()[0];
-  if (!bird) { huntOver = true; showHunt(); return; }
-  bird.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
-});
-
 // Enquiry: opens WhatsApp or the parent's email app with the details filled in. Nothing is sent or stored by this page.
 const form = $('#enquiry'), val = (id) => $('#' + id).value.trim();
 const enquiry = () => `Name: ${val('parent')}\nPhone: ${val('phone')}\nGrade: ${val('grade')}` + (val('message') ? `\n\n${val('message')}` : '');
