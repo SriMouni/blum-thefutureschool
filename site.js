@@ -11,14 +11,14 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.clas
 
 // Multiple intelligences: [what children love, strength, idea to try at home, colour]
 const ideas = [
-  ['Telling stories', 'Word strength', 'Start a story with one sentence, then take turns adding the next.', '#cfe8f9'],
-  ['Puzzles and numbers', 'Number and logic strength', 'Sort the kitchen spoons, lids or dals, and ask your child to explain the rule.', '#ffe2ae'],
-  ['Drawing and building', 'Picture strength', 'Draw a map of your home together, then use it to hide and find a toy.', '#c5ebdd'],
-  ['Singing and rhythm', 'Music strength', 'Clap a pattern and let your child copy it. Then swap, and you copy theirs.', '#ead6f4'],
-  ['Running and dancing', 'Body strength', 'Act out an animal without any sound, and guess each other’s.', '#ffd3c4'],
-  ['Playing with friends', 'People strength', 'Ask your child to teach someone a game, then ask how they explained it.', '#c5ebdd'],
-  ['Quiet time alone', 'Self strength', 'At bedtime, share one thing that felt good today and one that felt hard.', '#ffe2ae'],
-  ['Plants and animals', 'Nature strength', 'Plant a few methi seeds in a cup and draw what changes each day.', '#cfe8f9'],
+  ['Telling stories', 'Word strength', 'Start a story with one sentence, then take turns adding the next.', '#ffd84a'],
+  ['Puzzles and numbers', 'Number and logic strength', 'Sort the kitchen spoons, lids or dals, and ask your child to explain the rule.', '#ff9f6b'],
+  ['Drawing and building', 'Picture strength', 'Draw a map of your home together, then use it to hide and find a toy.', '#8fe08a'],
+  ['Singing and rhythm', 'Music strength', 'Clap a pattern and let your child copy it. Then swap, and you copy theirs.', '#d3a6f2'],
+  ['Running and dancing', 'Body strength', 'Act out an animal without any sound, and guess each other’s.', '#ff9fb5'],
+  ['Playing with friends', 'People strength', 'Ask your child to teach someone a game, then ask how they explained it.', '#8fe08a'],
+  ['Quiet time alone', 'Self strength', 'At bedtime, share one thing that felt good today and one that felt hard.', '#ff9f6b'],
+  ['Plants and animals', 'Nature strength', 'Plant a few methi seeds in a cup and draw what changes each day.', '#ffd84a'],
 ];
 const idea = $('#idea');
 const chips = ideas.map((row, i) => {
